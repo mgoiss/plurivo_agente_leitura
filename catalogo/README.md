@@ -300,3 +300,14 @@ ações dependentes permanecem bloqueadas.
 `catalogo_foto_base64` (parâmetro `OrdemFoto`, uma foto). Sem assinatura: assinar e publicar é só do dono.
 O agente com v43 segue no `catalogo_indice_fotos` antigo. Base v43 congelada para os testes em
 `testes/fixtures/catalogo.base-v43.json`.
+
+## Candidato da NF-e cancelada (#187, v45)
+
+`catalogo.candidato-nfe-cancelada-v45.json` é o v44 + duas operações, ambas só de leitura:
+`emissao_nfe_por_chave` (NF-e modelo 55 da filial de destino na janela de `Data_Emissao`, com `Cancelada`,
+`Data_Cancelamento` e `Referencia_Interna`; sem filtro de efetivação, `Codigo_Status` nem `Tipo_Operacao`, para a
+NF-e cancelada não sumir) e `emissao_origem_efetivada_por_seq` (`Seq_Origem` e `Origem_Efetivada` da venda de origem
+de um item, uma chamada por item). Sem assinatura: assinar e publicar é só do dono; `catalogo.json` continua o v43
+assinado. O back-end com catálogo antigo registra a ausência uma vez e pula a parte da NF-e. Validar na homologação:
+o SQL contra o SQL Server real (nomes `Data_Cancelamento`, `Documento_Cancelado` e `Chave_Acesso` vêm do plano, não
+foram executados aqui).
