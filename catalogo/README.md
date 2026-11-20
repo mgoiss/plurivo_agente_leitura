@@ -311,3 +311,17 @@ de um item, uma chamada por item). Sem assinatura: assinar e publicar é só do 
 assinado. O back-end com catálogo antigo registra a ausência uma vez e pula a parte da NF-e. Validar na homologação:
 o SQL contra o SQL Server real (nomes `Data_Cancelamento`, `Documento_Cancelado` e `Chave_Acesso` vêm do plano, não
 foram executados aqui).
+
+Antes de assinar o v45, observe estes pontos:
+
+- O v45 leva junto as operações de fotos do v44 (#182, `catalogo_indice_fotos_metadados` e `catalogo_foto_base64`):
+  publicar o v45 também publica as fotos. Não há um v44 publicado separado.
+- A Parte 4 da #187 (filtro de cliente) deve entrar NO MESMO candidato v45, antes de assinar. Não crie um v46 só para ela.
+- Ordem de publicação: publique o v45 ANTES de ligar `casamento_nfe_ativo` no back-end.
+- Confira no SSMS, antes de publicar:
+  - as colunas `Data_Cancelamento` e `Documento_Cancelado` existem em `Movimento_Documentos_Fiscais` (a documentação do
+    Shop9 não as confirma; os nomes vêm do plano);
+  - `Sequencia` é única por filial (o `emissao_origem_efetivada_por_seq` assume uma venda por SEQ e filial);
+  - o custo de `emissao_nfe_por_chave`: a subconsulta agrega `Movimento_Documentos_Fiscais` inteira e o filtro de data
+    não é sargável, e a conferência chama a operação a cada 60 s por filial. Meça o plano de execução e o tempo no
+    banco de um cliente grande antes de publicar.
