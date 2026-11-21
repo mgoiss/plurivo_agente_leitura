@@ -301,7 +301,7 @@ ações dependentes permanecem bloqueadas.
 O agente com v43 segue no `catalogo_indice_fotos` antigo. Base v43 congelada para os testes em
 `testes/fixtures/catalogo.base-v43.json`.
 
-## Candidato da NF-e cancelada (#187, v45)
+## Candidato da NF-e cancelada e do filtro de cliente (#187, v45 e v46)
 
 `catalogo.candidato-nfe-cancelada-v45.json` é o v44 + duas operações, ambas só de leitura:
 `emissao_nfe_por_chave` (NF-e modelo 55 da filial de destino na janela de `Data_Emissao`, com `Cancelada`,
@@ -312,12 +312,17 @@ assinado. O back-end com catálogo antigo registra a ausência uma vez e pula a 
 o SQL contra o SQL Server real (nomes `Data_Cancelamento`, `Documento_Cancelado` e `Chave_Acesso` vêm do plano, não
 foram executados aqui).
 
-Antes de assinar o v45, observe estes pontos:
+**O v46 substitui o v45.** `catalogo.candidato-filtro-cliente-v46.json` (Parte 4 da #187) é o v45 + a chave `cliente`
+nas 3 vendas (`emissao_vendas_por_forma_pagamento`, `emissao_vendas_apos_marca`, `emissao_venda_por_seq`) + as operações
+`emissao_clientes_busca` e `emissao_clientes_por_ordem`. O v45 NÃO deve ser assinado: o arquivo fica só como base dos
+testes. Assine e publique o v46.
 
-- O v45 leva junto as operações de fotos do v44 (#182, `catalogo_indice_fotos_metadados` e `catalogo_foto_base64`):
-  publicar o v45 também publica as fotos. Não há um v44 publicado separado.
-- A Parte 4 da #187 (filtro de cliente) deve entrar NO MESMO candidato v45, antes de assinar. Não crie um v46 só para ela.
-- Ordem de publicação: publique o v45 ANTES de ligar `casamento_nfe_ativo` no back-end.
+Antes de assinar o v46, observe estes pontos:
+
+- O v46 leva junto as operações de fotos do v44 (#182, `catalogo_indice_fotos_metadados` e `catalogo_foto_base64`) e as da
+  NF-e do v45: publicar o v46 também publica as fotos. Não há um v44 nem um v45 publicado separado.
+- O v46 é o catálogo que precisa estar publicado ANTES de ligar `casamento_nfe_ativo` no back-end (e antes de ligar o
+  filtro de cliente).
 - Confira no SSMS, antes de publicar:
   - as colunas `Data_Cancelamento` e `Documento_Cancelado` existem em `Movimento_Documentos_Fiscais` (a documentação do
     Shop9 não as confirma; os nomes vêm do plano);

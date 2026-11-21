@@ -43,6 +43,11 @@ Assinatura e chave pública: `../../ferramentas/assinatura/`.
   `usa_vendas_indice` dependem dele;
   `catalogo_produtos_ids_sem_vendas` (nome/preço) não. Escopos vistos ficam em
   `dados/escopos_indice_vendas.json` para o aquecimento no boot.
+- **Catálogo a assinar da #187: o v46, não o v45 (Parte 4).** `catalogo.candidato-filtro-cliente-v46.json` SUBSTITUI o
+  `catalogo.candidato-nfe-cancelada-v45.json` (o v45 não deve ser assinado) e leva junto o v44 (fotos) e o v45 (NF-e). Ele
+  acrescenta a chave `cliente` (`NULLIF(Movimento.Ordem_Cli_For, 0)`, nula = consumidor final) às 3 vendas de emissão e as
+  operações `emissao_clientes_busca` e `emissao_clientes_por_ordem` (só Ordem, código e nome; nunca CPF ou CNPJ). Precisa
+  estar publicado antes de ligar `casamento_nfe_ativo` no back-end. Não assinado nem publicado; o SQL nunca rodou no Shop9.
 - **Índice de fotos: cache de validação por foto (issue #182).** No catálogo v44, `catalogo_indice_fotos_metadados`
   (sem o Base64) + `catalogo_foto_base64` (uma foto por `OrdemFoto`) fazem a reconstrução ler só as fotos novas;
   o resultado fica em `dados/validacao_fotos.json` (`CacheValidacaoFotos`: Ordem da foto -> tamanho, válida,
