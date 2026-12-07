@@ -642,7 +642,7 @@
       "periodo_max_dias": 31
     },
     "catalogo_tabelas_preco": {
-      "sql": "SELECT tab.Ordem, tab.Nome FROM Tabelas_Preco AS tab WHERE tab.Ordem IN (@Tabela_01, @Tabela_02, @Tabela_03, @Tabela_04, @Tabela_05, @Tabela_06, @Tabela_07, @Tabela_08)",
+      "sql": "SELECT tab.Ordem, tab.Nome, tab.Tipo FROM Tabelas_Preco AS tab WHERE tab.Ordem IN (@Tabela_01, @Tabela_02, @Tabela_03, @Tabela_04, @Tabela_05, @Tabela_06, @Tabela_07, @Tabela_08)",
       "sql_contagem": "SELECT COUNT(*) FROM Tabelas_Preco AS tab WHERE tab.Ordem IN (@Tabela_01, @Tabela_02, @Tabela_03, @Tabela_04, @Tabela_05, @Tabela_06, @Tabela_07, @Tabela_08)",
       "parametros": [
         {
