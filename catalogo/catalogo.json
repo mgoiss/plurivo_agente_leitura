@@ -1,5 +1,5 @@
 {
-  "versao_catalogo": 48,
+  "versao_catalogo": 49,
   "operacoes": {
     "listar_produtos_estoque": {
       "sql": "SELECT prod.Ordem, prod.Codigo, prod.Nome, un.Codigo AS cod_un, un.Nome AS nome_un, clas.Codigo AS cod_classe, clas.Nome AS nome_classe, sub.Codigo AS cod_subclasse, sub.Nome AS nome_subclasse, esto.Qtde_Estoque_Atual FROM Prod_Serv AS prod INNER JOIN Unidades_Venda AS un ON un.Ordem = prod.Ordem_Unidade_Venda INNER JOIN Classes AS clas ON clas.Ordem = prod.Ordem_Classe INNER JOIN Subclasses AS sub ON sub.Ordem = prod.Ordem_Subclasse INNER JOIN Estoque_Atual AS esto ON esto.Ordem_Prod_Serv = prod.Ordem WHERE esto.Ordem_Filial = @OrdemFilial AND (@Codigo IS NULL OR prod.Codigo = @Codigo) AND (@Nome IS NULL OR prod.Nome LIKE '%' + @Nome + '%') AND (@CodigoClasse IS NULL OR clas.Codigo = @CodigoClasse) AND (@CodigoSubclasse IS NULL OR sub.Codigo = @CodigoSubclasse) AND (@EstoqueMinimo IS NULL OR esto.Qtde_Estoque_Atual >= @EstoqueMinimo) AND (@EstoqueMaximo IS NULL OR esto.Qtde_Estoque_Atual <= @EstoqueMaximo) AND (@EstoqueMaiorQue IS NULL OR esto.Qtde_Estoque_Atual > @EstoqueMaiorQue) AND (@EstoqueMenorQue IS NULL OR esto.Qtde_Estoque_Atual < @EstoqueMenorQue)",
@@ -774,6 +774,50 @@
         },
         "padrao": {
           "coluna": "ordem",
+          "direcao": "asc"
+        }
+      },
+      "desempate": [
+        "tab.Ordem"
+      ],
+      "tamanho_pagina_padrao": 100,
+      "tamanho_pagina_max": 100,
+      "max_caracteres_texto": 500
+    },
+    "catalogo_tabelas_venda": {
+      "sql": "SELECT tab.Ordem, tab.Nome, tab.Tipo FROM Tabelas_Preco AS tab WHERE tab.Tipo = 'V'",
+      "sql_contagem": "SELECT COUNT(*) FROM Tabelas_Preco AS tab WHERE tab.Tipo = 'V'",
+      "parametros": [],
+      "max_linhas": 200,
+      "timeout_ms": 2000,
+      "ordenacao": {
+        "colunas": {
+          "nome": "tab.Nome"
+        },
+        "padrao": {
+          "coluna": "nome",
+          "direcao": "asc"
+        }
+      },
+      "desempate": [
+        "tab.Ordem"
+      ],
+      "tamanho_pagina_padrao": 100,
+      "tamanho_pagina_max": 100,
+      "max_caracteres_texto": 500
+    },
+    "catalogo_tabelas_custo": {
+      "sql": "SELECT tab.Ordem, tab.Nome, tab.Tipo FROM Tabelas_Preco AS tab WHERE tab.Tipo IN ('C', 'M')",
+      "sql_contagem": "SELECT COUNT(*) FROM Tabelas_Preco AS tab WHERE tab.Tipo IN ('C', 'M')",
+      "parametros": [],
+      "max_linhas": 200,
+      "timeout_ms": 2000,
+      "ordenacao": {
+        "colunas": {
+          "nome": "tab.Nome"
+        },
+        "padrao": {
+          "coluna": "nome",
           "direcao": "asc"
         }
       },
