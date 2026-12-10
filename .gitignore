@@ -6,3 +6,8 @@ CLAUDE.local.md
 *.key
 *.key.txt
 *.passphrase
+
+# Configuracao do Claude: so o settings.json, que carrega a barreira
+# avisa-raiz.sh da raiz do monorepo. O resto e local.
+.claude/*
+!.claude/settings.json
