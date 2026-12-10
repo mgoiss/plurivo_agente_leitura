@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PROJECT_DIR:-$PWD}/../../ferramentas/ganchos/avisa-raiz.sh\"; if [ -f \"$f\" ]; then bash \"$f\"; else echo '=== AVISO: clone isolado de um repositorio do Plurivo ==='; echo 'Esta sessao nao tem os tres ganchos da raiz nem os cinco agentes do projeto.'; echo 'Os agentes de ~/.claude/agents/ tem o mesmo nome, vem do fluxo-dev e divergem.'; echo 'O trabalho normal e feito numa sessao aberta na raiz do Plurivo.'; fi",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
