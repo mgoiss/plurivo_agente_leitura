@@ -7,8 +7,10 @@ o SQL parametrizado do catálogo no SQL Server local. O catálogo em uso fica em
 
 Parte do Plurivo. Produto, contrato geral e fluxo: `../../AGENTS.md` (raiz).
 Issues ficam na raiz; PR daqui fecha com `Fixes <dono>/plurivo#N`. Fonte da
-verdade de arquitetura e segurança, na raiz:
-`documentacao/especificacoes/plataforma/Especificacao_Plataforma_Shop9_v2.md`.
+verdade de arquitetura e segurança, na raiz: `documentacao/arquitetura.md`
+(camadas e limites) e `documentacao/regras-de-negocio.md` (as regras `RN-###`).
+A especificação antiga vale como histórico em
+`documentacao/arquivo/especificacoes/plataforma/Especificacao_Plataforma_Shop9_v2.md`.
 Assinatura e chave pública: `../../ferramentas/assinatura/`.
 
 ## NUNCA alterar sem me perguntar
