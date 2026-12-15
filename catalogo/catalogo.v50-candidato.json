@@ -1699,7 +1699,7 @@
         {
           "nome": "Tabela_01",
           "tipo": "inteiro",
-          "obrigatorio": false
+          "obrigatorio": true
         },
         {
           "nome": "Tabela_02",
@@ -1881,7 +1881,7 @@
         {
           "nome": "Tabela_01",
           "tipo": "inteiro",
-          "obrigatorio": false
+          "obrigatorio": true
         },
         {
           "nome": "Tabela_02",
@@ -2071,7 +2071,7 @@
         {
           "nome": "Tabela_01",
           "tipo": "inteiro",
-          "obrigatorio": false
+          "obrigatorio": true
         },
         {
           "nome": "Tabela_02",
@@ -2266,7 +2266,7 @@
         {
           "nome": "Tabela_01",
           "tipo": "inteiro",
-          "obrigatorio": false
+          "obrigatorio": true
         },
         {
           "nome": "Tabela_02",
@@ -2460,7 +2460,7 @@
         {
           "nome": "Tabela_01",
           "tipo": "inteiro",
-          "obrigatorio": false
+          "obrigatorio": true
         },
         {
           "nome": "Tabela_02",
@@ -3166,7 +3166,7 @@
         {
           "nome": "Tabela_01",
           "tipo": "inteiro",
-          "obrigatorio": false
+          "obrigatorio": true
         },
         {
           "nome": "Tabela_02",
@@ -3351,7 +3351,7 @@
         {
           "nome": "Tabela_01",
           "tipo": "inteiro",
-          "obrigatorio": false
+          "obrigatorio": true
         },
         {
           "nome": "Tabela_02",
@@ -3616,7 +3616,7 @@
         {
           "nome": "Tabela_01",
           "tipo": "inteiro",
-          "obrigatorio": false
+          "obrigatorio": true
         },
         {
           "nome": "Tabela_02",
@@ -3928,7 +3928,7 @@
         {
           "nome": "Tabela_01",
           "tipo": "inteiro",
-          "obrigatorio": false
+          "obrigatorio": true
         },
         {
           "nome": "Tabela_02",
