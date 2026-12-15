@@ -12,57 +12,10 @@ public class CatalogoRealTestes
 
         Assert.True(cat.VersaoCatalogo >= 28);
         Assert.NotNull(cat.Operacoes);
-        Assert.True(cat.Operacoes!.TryGetValue("listar_produtos_estoque", out var op));
+        Assert.True(cat.Operacoes!.TryGetValue("listar_filiais", out var op));
 
-        Assert.Contains("Prod_Serv", op!.Sql);
-        Assert.Equal(10_000, op.MaxLinhas);
-        Assert.Equal(30_000, op.TimeoutMs);
-        Assert.Null(op.PeriodoMaxDias);          // operacao sem faixa de datas
-
-        var filial = op.Parametros.Single(p => p.Nome == "OrdemFilial");
-        Assert.Equal("inteiro", filial.Tipo);
-        Assert.True(filial.Obrigatorio);
-
-        Assert.All(op.Parametros.Where(p => p.Nome != "OrdemFilial"), p => Assert.False(p.Obrigatorio));
-        Assert.Equal("texto", op.Parametros.Single(p => p.Nome == "Codigo").Tipo);
-        Assert.Equal("decimal", op.Parametros.Single(p => p.Nome == "EstoqueMinimo").Tipo);
-    }
-
-    [Fact]
-    public void Catalogo_real_tem_a_operacao_de_saidas_por_periodo()
-    {
-        var cat = Catalogo.Analisar(Fixtures.CatalogoRealBytes);
-
-        Assert.True(cat.Operacoes!.TryGetValue(
-            "saida_com_classificacao_pis_cofins_por_periodo", out var op));
-
-        // SQL parametrizado, com o agrupamento.
-        Assert.Contains("Movimento", op!.Sql);
-        Assert.Contains("GROUP BY", op.Sql);
-        Assert.Equal(10_000, op.MaxLinhas);
-        Assert.Equal(30_000, op.TimeoutMs);
-
-        // v15: janela maxima do periodo + RTRIM no nome da classe de imposto
-        // (o Shop9 guarda esse campo com espaco a direita).
-        Assert.Equal(92, op.PeriodoMaxDias);
-        Assert.Contains("RTRIM(clas.Nome) AS NomeClasse", op.Sql);
-        Assert.Contains("cfop.Codigo, RTRIM(clas.Nome),", op.Sql);   // tambem no GROUP BY
-
-        // Obrigatórios: filial + as duas datas do período.
-        var obrigatorios = op.Parametros.Where(p => p.Obrigatorio).Select(p => p.Nome).ToHashSet();
-        Assert.Equal(new HashSet<string> { "OrdemFilial", "inicio", "fim" }, obrigatorios);
-
-        Assert.Equal("inteiro", op.Parametros.Single(p => p.Nome == "OrdemFilial").Tipo);
-        Assert.Equal("data", op.Parametros.Single(p => p.Nome == "inicio").Tipo);
-        Assert.Equal("data", op.Parametros.Single(p => p.Nome == "fim").Tipo);
-
-        // Opcionais de texto.
-        foreach (var nome in new[] { "Codigo", "TipoOperacao", "BaseData" })
-        {
-            var p = op.Parametros.Single(x => x.Nome == nome);
-            Assert.Equal("texto", p.Tipo);
-            Assert.False(p.Obrigatorio);
-        }
+        Assert.Contains("FROM Filiais", op!.Sql);
+        Assert.Empty(op.Parametros);
     }
 
     // ---- paginacao: v16 padroniza toda operacao (issue #24) ----------------
@@ -74,11 +27,10 @@ public class CatalogoRealTestes
 
         Assert.True(cat.VersaoCatalogo >= 28);
 
-        // As 12 operacoes que a v16 padronizou continuam todas paginadas, com pagina maxima 200.
+        // As 10 operacoes que a v16 padronizou continuam todas paginadas, com pagina maxima 200.
         // As operacoes do catalogo publico (catalogo_*) tem tamanhos de pagina proprios: ficam fora.
         string[] paginadas =
         [
-            "listar_produtos_estoque", "saida_com_classificacao_pis_cofins_por_periodo",
             "financeiro_recebimentos_cartao_pix_em_aberto", "listar_filiais",
             "emissao_vendas_por_forma_pagamento", "emissao_vendas_por_dia",
             "emissao_produtos_disponiveis", "emissao_produtos_sem_estoque",
@@ -135,31 +87,6 @@ public class CatalogoRealTestes
 
             Assert.Equal(colunas.Count, colunas.Distinct(StringComparer.OrdinalIgnoreCase).Count());
         }
-    }
-
-    [Fact]
-    public void Listar_produtos_ordena_por_codigo_nome_estoque_e_desempata_pela_pk()
-    {
-        var cat = Catalogo.Analisar(Fixtures.CatalogoRealBytes);
-        var op = cat.Operacoes!["listar_produtos_estoque"];
-
-        Assert.Equal(
-            new HashSet<string> { "codigo", "nome", "estoque" },
-            op.Ordenacao!.Colunas.Keys.ToHashSet());
-        Assert.Equal("prod.Codigo", op.Ordenacao.Colunas["codigo"]);
-        Assert.Equal(["prod.Ordem"], op.Desempate);   // PK: desempate estavel
-    }
-
-    [Fact]
-    public void Saidas_por_periodo_desempata_pela_tupla_inteira_do_group_by()
-    {
-        var cat = Catalogo.Analisar(Fixtures.CatalogoRealBytes);
-        var op = cat.Operacoes!["saida_com_classificacao_pis_cofins_por_periodo"];
-
-        // Sem PK unica (tem GROUP BY): o desempate e a tupla inteira do agrupamento.
-        Assert.Contains("clasOp.PIS_COFINS_CST", op.Desempate);
-        foreach (var coluna in op.Ordenacao!.Colunas.Values)
-            Assert.Contains(op.Desempate, d => d == coluna);   // ordenavel => coberto pelo desempate
     }
 
     // ---- v17: Etapa 5, Fase 1 (issue #32) ----------------------------------
@@ -243,7 +170,7 @@ public class CatalogoRealTestes
         Assert.False(disponiveis.Parametros.Single(p => p.Nome == "ClasseImposto").Obrigatorio);
 
         Assert.True(cat.Operacoes.TryGetValue("emissao_produtos_sem_estoque", out var semEstoque));
-        Assert.Contains("m.Tipo_Operacao = 'COM'", semEstoque!.Sql);
+        Assert.Contains("m.Tipo_Operacao IN ('COM', 'TRE')", semEstoque!.Sql);
         Assert.Equal("inteiro", semEstoque.Parametros.Single(p => p.Nome == "DiasRecentes").Tipo);
     }
 }

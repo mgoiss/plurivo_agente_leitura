@@ -26,7 +26,8 @@ public class CatalogoCandidatoIndiceVendasAgenteTestes
     {
         Assert.Equal(43, V42.VersaoCatalogo);
         Assert.Equal(42, V41.VersaoCatalogo);
-        Assert.Equal(V42.VersaoCatalogo, Catalogo.Analisar(Fixtures.CatalogoRealBytes).VersaoCatalogo);
+        // O catalogo em uso so avanca sobre o candidato v43 (a v50 e travada em CatalogoCandidatoV50Testes).
+        Assert.True(Catalogo.Analisar(Fixtures.CatalogoRealBytes).VersaoCatalogo >= V42.VersaoCatalogo);
     }
 
     [Fact]

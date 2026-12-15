@@ -46,8 +46,8 @@ public class CatalogoCandidatoConfiguracaoTestes
         var emUso = Catalogo.Analisar(Fixtures.CatalogoRealBytes);
         Assert.True(candidato.VersaoCatalogo >= 27);
         // Depois de publicar, o catalogo em uso alcanca (ou passa) o candidato: toda operacao do
-        // candidato continua no catalogo em uso (versoes novas so acrescentam operacoes).
-        Assert.All(candidato.Operacoes!.Keys, nome => Assert.Contains(nome, emUso.Operacoes!.Keys));
+        // candidato continua no catalogo em uso, salvo as cortadas na v50 (sem chamador).
+        Assert.All(candidato.Operacoes!.Keys.Except(Fixtures.OperacoesCortadasV50), nome => Assert.Contains(nome, emUso.Operacoes!.Keys));
     }
 
     [Fact]
