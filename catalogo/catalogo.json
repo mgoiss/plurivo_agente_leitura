@@ -1,140 +1,6 @@
 {
-  "versao_catalogo": 49,
+  "versao_catalogo": 50,
   "operacoes": {
-    "listar_produtos_estoque": {
-      "sql": "SELECT prod.Ordem, prod.Codigo, prod.Nome, un.Codigo AS cod_un, un.Nome AS nome_un, clas.Codigo AS cod_classe, clas.Nome AS nome_classe, sub.Codigo AS cod_subclasse, sub.Nome AS nome_subclasse, esto.Qtde_Estoque_Atual FROM Prod_Serv AS prod INNER JOIN Unidades_Venda AS un ON un.Ordem = prod.Ordem_Unidade_Venda INNER JOIN Classes AS clas ON clas.Ordem = prod.Ordem_Classe INNER JOIN Subclasses AS sub ON sub.Ordem = prod.Ordem_Subclasse INNER JOIN Estoque_Atual AS esto ON esto.Ordem_Prod_Serv = prod.Ordem WHERE esto.Ordem_Filial = @OrdemFilial AND (@Codigo IS NULL OR prod.Codigo = @Codigo) AND (@Nome IS NULL OR prod.Nome LIKE '%' + @Nome + '%') AND (@CodigoClasse IS NULL OR clas.Codigo = @CodigoClasse) AND (@CodigoSubclasse IS NULL OR sub.Codigo = @CodigoSubclasse) AND (@EstoqueMinimo IS NULL OR esto.Qtde_Estoque_Atual >= @EstoqueMinimo) AND (@EstoqueMaximo IS NULL OR esto.Qtde_Estoque_Atual <= @EstoqueMaximo) AND (@EstoqueMaiorQue IS NULL OR esto.Qtde_Estoque_Atual > @EstoqueMaiorQue) AND (@EstoqueMenorQue IS NULL OR esto.Qtde_Estoque_Atual < @EstoqueMenorQue)",
-      "sql_contagem": "SELECT COUNT(*) FROM Prod_Serv AS prod INNER JOIN Unidades_Venda AS un ON un.Ordem = prod.Ordem_Unidade_Venda INNER JOIN Classes AS clas ON clas.Ordem = prod.Ordem_Classe INNER JOIN Subclasses AS sub ON sub.Ordem = prod.Ordem_Subclasse INNER JOIN Estoque_Atual AS esto ON esto.Ordem_Prod_Serv = prod.Ordem WHERE esto.Ordem_Filial = @OrdemFilial AND (@Codigo IS NULL OR prod.Codigo = @Codigo) AND (@Nome IS NULL OR prod.Nome LIKE '%' + @Nome + '%') AND (@CodigoClasse IS NULL OR clas.Codigo = @CodigoClasse) AND (@CodigoSubclasse IS NULL OR sub.Codigo = @CodigoSubclasse) AND (@EstoqueMinimo IS NULL OR esto.Qtde_Estoque_Atual >= @EstoqueMinimo) AND (@EstoqueMaximo IS NULL OR esto.Qtde_Estoque_Atual <= @EstoqueMaximo) AND (@EstoqueMaiorQue IS NULL OR esto.Qtde_Estoque_Atual > @EstoqueMaiorQue) AND (@EstoqueMenorQue IS NULL OR esto.Qtde_Estoque_Atual < @EstoqueMenorQue)",
-      "parametros": [
-        {
-          "nome": "OrdemFilial",
-          "tipo": "inteiro",
-          "obrigatorio": true
-        },
-        {
-          "nome": "Codigo",
-          "tipo": "texto",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Nome",
-          "tipo": "texto",
-          "obrigatorio": false
-        },
-        {
-          "nome": "CodigoClasse",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "CodigoSubclasse",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "EstoqueMinimo",
-          "tipo": "decimal",
-          "obrigatorio": false
-        },
-        {
-          "nome": "EstoqueMaximo",
-          "tipo": "decimal",
-          "obrigatorio": false
-        },
-        {
-          "nome": "EstoqueMaiorQue",
-          "tipo": "decimal",
-          "obrigatorio": false
-        },
-        {
-          "nome": "EstoqueMenorQue",
-          "tipo": "decimal",
-          "obrigatorio": false
-        }
-      ],
-      "ordenacao": {
-        "colunas": {
-          "codigo": "prod.Codigo",
-          "nome": "prod.Nome",
-          "estoque": "esto.Qtde_Estoque_Atual"
-        },
-        "padrao": {
-          "coluna": "codigo",
-          "direcao": "asc"
-        }
-      },
-      "desempate": [
-        "prod.Ordem"
-      ],
-      "tamanho_pagina_padrao": 50,
-      "tamanho_pagina_max": 200,
-      "max_linhas": 10000,
-      "timeout_ms": 30000
-    },
-    "saida_com_classificacao_pis_cofins_por_periodo": {
-      "sql": "SELECT prod.Codigo AS Codigo, prod.Nome AS Produto, ncm.Codigo AS Ncm, cfop.Codigo AS Cfop, RTRIM(clas.Nome) AS NomeClasse, clasOp.ICMS_CST_CSOSN AS CstIcms, clasOp.PIS_COFINS_CST AS CstPisCofins, SUM(movProd.Preco_Final) AS ValorTotal FROM Movimento AS mov INNER JOIN Filiais AS fil ON fil.Ordem = mov.Ordem_Filial INNER JOIN Movimento_Prod_Serv AS movProd ON movProd.Ordem_Movimento = mov.Ordem INNER JOIN Prod_Serv AS prod ON prod.Ordem = movProd.Ordem_Prod_Serv INNER JOIN NCM AS ncm ON ncm.Ordem = prod.Ordem_NCM INNER JOIN Classe_Imposto AS clas ON clas.Ordem = prod.Ordem_Classe_Imposto_Saida LEFT JOIN Classe_Imposto_Operacao AS clasOp ON clasOp.Ordem_Classe_Imposto = clas.Ordem AND clasOp.Ordem_Operacao = mov.Ordem_operacao INNER JOIN CFOP AS cfop ON cfop.Ordem = clasOp.Ordem_CFOP_Prod_NF WHERE fil.Ordem = @OrdemFilial AND (@Codigo IS NULL OR prod.Codigo = @Codigo) AND mov.Tipo_Operacao = COALESCE(@TipoOperacao, 'VND') AND movProd.Linha_Excluida = 0 AND mov.Desefetivado_Estoque = 0 AND EXISTS (SELECT 1 FROM Movimento_Documentos_Fiscais AS fiscal WHERE fiscal.Ordem_Movimento = mov.Ordem AND fiscal.Codigo_Status = 100) AND ((COALESCE(@BaseData, 'efetivacao') = 'efetivacao' AND mov.Data_Efetivado_Estoque >= @inicio AND mov.Data_Efetivado_Estoque < DATEADD(DAY, 1, @fim)) OR (@BaseData = 'lancamento' AND mov.Data >= @inicio AND mov.Data < DATEADD(DAY, 1, @fim))) GROUP BY prod.Codigo, prod.Nome, ncm.Codigo, cfop.Codigo, RTRIM(clas.Nome), clasOp.ICMS_CST_CSOSN, clasOp.PIS_COFINS_CST",
-      "sql_contagem": "SELECT COUNT(*) FROM (SELECT 1 AS n FROM Movimento AS mov INNER JOIN Filiais AS fil ON fil.Ordem = mov.Ordem_Filial INNER JOIN Movimento_Prod_Serv AS movProd ON movProd.Ordem_Movimento = mov.Ordem INNER JOIN Prod_Serv AS prod ON prod.Ordem = movProd.Ordem_Prod_Serv INNER JOIN NCM AS ncm ON ncm.Ordem = prod.Ordem_NCM INNER JOIN Classe_Imposto AS clas ON clas.Ordem = prod.Ordem_Classe_Imposto_Saida LEFT JOIN Classe_Imposto_Operacao AS clasOp ON clasOp.Ordem_Classe_Imposto = clas.Ordem AND clasOp.Ordem_Operacao = mov.Ordem_operacao INNER JOIN CFOP AS cfop ON cfop.Ordem = clasOp.Ordem_CFOP_Prod_NF WHERE fil.Ordem = @OrdemFilial AND (@Codigo IS NULL OR prod.Codigo = @Codigo) AND mov.Tipo_Operacao = COALESCE(@TipoOperacao, 'VND') AND movProd.Linha_Excluida = 0 AND mov.Desefetivado_Estoque = 0 AND EXISTS (SELECT 1 FROM Movimento_Documentos_Fiscais AS fiscal WHERE fiscal.Ordem_Movimento = mov.Ordem AND fiscal.Codigo_Status = 100) AND ((COALESCE(@BaseData, 'efetivacao') = 'efetivacao' AND mov.Data_Efetivado_Estoque >= @inicio AND mov.Data_Efetivado_Estoque < DATEADD(DAY, 1, @fim)) OR (@BaseData = 'lancamento' AND mov.Data >= @inicio AND mov.Data < DATEADD(DAY, 1, @fim))) GROUP BY prod.Codigo, prod.Nome, ncm.Codigo, cfop.Codigo, RTRIM(clas.Nome), clasOp.ICMS_CST_CSOSN, clasOp.PIS_COFINS_CST) AS t",
-      "parametros": [
-        {
-          "nome": "OrdemFilial",
-          "tipo": "inteiro",
-          "obrigatorio": true
-        },
-        {
-          "nome": "inicio",
-          "tipo": "data",
-          "obrigatorio": true
-        },
-        {
-          "nome": "fim",
-          "tipo": "data",
-          "obrigatorio": true
-        },
-        {
-          "nome": "Codigo",
-          "tipo": "texto",
-          "obrigatorio": false
-        },
-        {
-          "nome": "TipoOperacao",
-          "tipo": "texto",
-          "obrigatorio": false
-        },
-        {
-          "nome": "BaseData",
-          "tipo": "texto",
-          "obrigatorio": false
-        }
-      ],
-      "ordenacao": {
-        "colunas": {
-          "codigo": "prod.Codigo",
-          "produto": "prod.Nome",
-          "ncm": "ncm.Codigo",
-          "cfop": "cfop.Codigo",
-          "classe": "RTRIM(clas.Nome)",
-          "cst_icms": "clasOp.ICMS_CST_CSOSN",
-          "cst_pis_cofins": "clasOp.PIS_COFINS_CST"
-        },
-        "padrao": {
-          "coluna": "codigo",
-          "direcao": "asc"
-        }
-      },
-      "desempate": [
-        "prod.Codigo",
-        "prod.Nome",
-        "ncm.Codigo",
-        "cfop.Codigo",
-        "RTRIM(clas.Nome)",
-        "clasOp.ICMS_CST_CSOSN",
-        "clasOp.PIS_COFINS_CST"
-      ],
-      "tamanho_pagina_padrao": 50,
-      "tamanho_pagina_max": 200,
-      "periodo_max_dias": 92,
-      "max_linhas": 10000,
-      "timeout_ms": 30000
-    },
     "financeiro_recebimentos_cartao_pix_em_aberto": {
       "sql": "SELECT Filiais.Ordem AS Ordem_Filial, Filiais.Codigo AS Cod_Filial, Filiais.Nome AS Nome_Filial, fin.Ordem AS Ordem_Financeiro, fin.Pagar_Receber, fin.Tipo_Conta, fin.Situacao, fin.Codigo_Sequencia, fin.Parcela_Descricao, fin.Descricao, fin.Data_Emissao, fin.Valor_Base, fin.Valor_Final_Calculado, fin.Valor_Taxa, fin.TEF_SNSU, adm.Codigo AS Cod_Administradora, adm.Nome AS Nome_Administradora, band.Codigo AS Cod_Bandeira, band.Nome AS Nome_Bandeira, fun.Codigo AS Cod_Vendedor, fun.Nome AS Nome_Vendedor, CASE WHEN CHARINDEX('/', fin.Parcela_Descricao) > 0 THEN TRY_CAST(LEFT(fin.Parcela_Descricao, CHARINDEX('/', fin.Parcela_Descricao) - 1) AS INT) ELSE NULL END AS Parcela_Numero, CASE WHEN CHARINDEX('/', fin.Parcela_Descricao) > 0 THEN TRY_CAST(SUBSTRING(fin.Parcela_Descricao, CHARINDEX('/', fin.Parcela_Descricao) + 1, 10) AS INT) ELSE NULL END AS Parcela_Total, fin.Cartao_Lote AS Cartao_Lote, efet.Cod_Efetivador, efet.Nome_Efetivador FROM Financeiro_Contas AS fin INNER JOIN Funcionarios AS fun ON fun.Ordem = fin.Ordem_Vendedor1 INNER JOIN Administradoras_Cartao AS adm ON adm.Ordem = fin.Cartao_Ordem_Administradora INNER JOIN Bandeiras_Cartao AS band ON band.Ordem = adm.Ordem_Bandeira CROSS APPLY (SELECT TOP 1 movef.Ordem_Filial AS Ordem_Filial_Venda, funef.Codigo AS Cod_Efetivador, funef.Nome AS Nome_Efetivador FROM Movimento AS movef LEFT JOIN Funcionarios AS funef ON funef.Ordem = movef.Ordem_Funcionario_Efetivacao_Financeiro AND movef.Efetivado_Estoque = 1 AND movef.Desefetivado_Estoque = 0 WHERE movef.Ordem_Filial = @OrdemFilial AND movef.Tipo_Operacao = 'VND' AND movef.Ordem_Financeiro = fin.Ordem_Pai ORDER BY CASE WHEN funef.Ordem IS NULL THEN 1 ELSE 0 END, movef.Ordem) AS efet INNER JOIN Filiais ON Filiais.Ordem = efet.Ordem_Filial_Venda WHERE fin.Pagar_Receber = 'R' AND fin.Tipo_Conta IN ('D','C','O') AND (@Situacao IS NULL OR ',' + @Situacao + ',' LIKE '%,' + fin.Situacao + ',%') AND fin.Data_Emissao >= @inicio AND fin.Data_Emissao < DATEADD(DAY, 1, @fim)",
       "sql_contagem": "SELECT COUNT(*) FROM Financeiro_Contas AS fin INNER JOIN Funcionarios AS fun ON fun.Ordem = fin.Ordem_Vendedor1 INNER JOIN Administradoras_Cartao AS adm ON adm.Ordem = fin.Cartao_Ordem_Administradora INNER JOIN Bandeiras_Cartao AS band ON band.Ordem = adm.Ordem_Bandeira CROSS APPLY (SELECT TOP 1 1 AS achou FROM Movimento AS movef WHERE movef.Ordem_Filial = @OrdemFilial AND movef.Tipo_Operacao = 'VND' AND movef.Ordem_Financeiro = fin.Ordem_Pai) AS efet WHERE fin.Pagar_Receber = 'R' AND fin.Tipo_Conta IN ('D','C','O') AND (@Situacao IS NULL OR ',' + @Situacao + ',' LIKE '%,' + fin.Situacao + ',%') AND fin.Data_Emissao >= @inicio AND fin.Data_Emissao < DATEADD(DAY, 1, @fim)",
@@ -1833,7 +1699,7 @@
         {
           "nome": "Tabela_01",
           "tipo": "inteiro",
-          "obrigatorio": false
+          "obrigatorio": true
         },
         {
           "nome": "Tabela_02",
@@ -2015,7 +1881,7 @@
         {
           "nome": "Tabela_01",
           "tipo": "inteiro",
-          "obrigatorio": false
+          "obrigatorio": true
         },
         {
           "nome": "Tabela_02",
@@ -2205,7 +2071,7 @@
         {
           "nome": "Tabela_01",
           "tipo": "inteiro",
-          "obrigatorio": false
+          "obrigatorio": true
         },
         {
           "nome": "Tabela_02",
@@ -2400,7 +2266,7 @@
         {
           "nome": "Tabela_01",
           "tipo": "inteiro",
-          "obrigatorio": false
+          "obrigatorio": true
         },
         {
           "nome": "Tabela_02",
@@ -2594,7 +2460,7 @@
         {
           "nome": "Tabela_01",
           "tipo": "inteiro",
-          "obrigatorio": false
+          "obrigatorio": true
         },
         {
           "nome": "Tabela_02",
@@ -3300,7 +3166,7 @@
         {
           "nome": "Tabela_01",
           "tipo": "inteiro",
-          "obrigatorio": false
+          "obrigatorio": true
         },
         {
           "nome": "Tabela_02",
@@ -3485,7 +3351,7 @@
         {
           "nome": "Tabela_01",
           "tipo": "inteiro",
-          "obrigatorio": false
+          "obrigatorio": true
         },
         {
           "nome": "Tabela_02",
@@ -3750,7 +3616,7 @@
         {
           "nome": "Tabela_01",
           "tipo": "inteiro",
-          "obrigatorio": false
+          "obrigatorio": true
         },
         {
           "nome": "Tabela_02",
@@ -4051,418 +3917,6 @@
       "max_caracteres_texto": 1000000,
       "uso_interno": true
     },
-    "catalogo_fotos_meta_lote": {
-      "sql": "WITH Lote AS (\n  SELECT DISTINCT v.Ordem\n  FROM (VALUES (@Produto_01), (@Produto_02), (@Produto_03), (@Produto_04), (@Produto_05), (@Produto_06), (@Produto_07), (@Produto_08), (@Produto_09), (@Produto_10), (@Produto_11), (@Produto_12), (@Produto_13), (@Produto_14), (@Produto_15), (@Produto_16), (@Produto_17), (@Produto_18), (@Produto_19), (@Produto_20), (@Produto_21), (@Produto_22), (@Produto_23), (@Produto_24), (@Produto_25), (@Produto_26), (@Produto_27), (@Produto_28), (@Produto_29), (@Produto_30), (@Produto_31), (@Produto_32), (@Produto_33), (@Produto_34), (@Produto_35), (@Produto_36), (@Produto_37), (@Produto_38), (@Produto_39), (@Produto_40), (@Produto_41), (@Produto_42), (@Produto_43), (@Produto_44), (@Produto_45), (@Produto_46), (@Produto_47), (@Produto_48)) AS v(Ordem)\n  WHERE v.Ordem IS NOT NULL\n),\nElegiveis AS (\n  SELECT prod.Ordem\n  FROM Lote\n  INNER JOIN Prod_Serv AS prod ON prod.Ordem = Lote.Ordem\n  WHERE prod.Tipo IN ('N', 'G')\n    AND prod.Inativo = 0 AND prod.Bloqueado_Venda = 0\n      AND NOT EXISTS (SELECT 1 FROM (VALUES (@OcultarClasse_01), (@OcultarClasse_02), (@OcultarClasse_03), (@OcultarClasse_04), (@OcultarClasse_05), (@OcultarClasse_06), (@OcultarClasse_07), (@OcultarClasse_08)) AS oculto(Ordem) WHERE oculto.Ordem = prod.Ordem_Classe)\n      AND NOT EXISTS (SELECT 1 FROM (VALUES (@OcultarSubclasse_01), (@OcultarSubclasse_02), (@OcultarSubclasse_03), (@OcultarSubclasse_04), (@OcultarSubclasse_05), (@OcultarSubclasse_06), (@OcultarSubclasse_07), (@OcultarSubclasse_08)) AS oculto(Ordem) WHERE oculto.Ordem = prod.Ordem_Subclasse)\n      AND NOT EXISTS (SELECT 1 FROM (VALUES (@OcultarFamilia_01), (@OcultarFamilia_02), (@OcultarFamilia_03), (@OcultarFamilia_04), (@OcultarFamilia_05), (@OcultarFamilia_06), (@OcultarFamilia_07), (@OcultarFamilia_08)) AS oculto(Ordem) WHERE oculto.Ordem = prod.Ordem_Familia)\n    AND EXISTS (\n      SELECT 1 FROM Prod_Serv_Precos AS preco\n      WHERE preco.Ordem_Prod_Serv = prod.Ordem\n        AND preco.Inativo = 0 AND preco.Preco > 0\n        AND preco.Ordem_Tabela_Preco IN (@Tabela_01, @Tabela_02, @Tabela_03, @Tabela_04, @Tabela_05, @Tabela_06, @Tabela_07, @Tabela_08)\n    )\n    AND (prod.Tipo = 'N' OR EXISTS (\n      SELECT 1 FROM Prod_Serv_Grade AS grade\n      WHERE grade.Ordem_Prod_Serv = prod.Ordem\n        AND grade.Inativo = 0 AND grade.Bloqueado_Venda = 0\n    ))\n),\nRanque AS (\n  SELECT elegivel.Ordem AS Produto_Ordem, foto.Ordem AS Imagem_Ordem,\n         DATALENGTH(foto.Foto) AS Foto_Caracteres,\n         CASE WHEN LEFT(foto.Foto, 11) = 'iVBORw0KGgo' THEN 'png'\n              WHEN LEFT(foto.Foto, 4) = '/9j/' THEN 'jpeg'\n              ELSE 'desconhecido' END AS Formato_Provavel,\n         ROW_NUMBER() OVER (PARTITION BY elegivel.Ordem\n                            ORDER BY foto.Principal DESC, foto.Posicao ASC, foto.Ordem ASC) AS Posicao_Ranque\n  FROM Elegiveis AS elegivel\n  INNER JOIN Prod_Serv_Fotos AS foto ON foto.Ordem_Prod_Serv = elegivel.Ordem\n  WHERE DATALENGTH(foto.Foto) BETWEEN 1 AND 1000000\n)\nSELECT Produto_Ordem, Imagem_Ordem, Foto_Caracteres, Formato_Provavel\nFROM Ranque\nWHERE Posicao_Ranque <= 9\n  AND EXISTS (SELECT 1 FROM Filiais AS filial WHERE filial.Ordem = @OrdemFilial)\nORDER BY Produto_Ordem, Posicao_Ranque",
-      "parametros": [
-        {
-          "nome": "OrdemFilial",
-          "tipo": "inteiro",
-          "obrigatorio": true
-        },
-        {
-          "nome": "Tabela_01",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Tabela_02",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Tabela_03",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Tabela_04",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Tabela_05",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Tabela_06",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Tabela_07",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Tabela_08",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarClasse_01",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarClasse_02",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarClasse_03",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarClasse_04",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarClasse_05",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarClasse_06",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarClasse_07",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarClasse_08",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarSubclasse_01",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarSubclasse_02",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarSubclasse_03",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarSubclasse_04",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarSubclasse_05",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarSubclasse_06",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarSubclasse_07",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarSubclasse_08",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarFamilia_01",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarFamilia_02",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarFamilia_03",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarFamilia_04",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarFamilia_05",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarFamilia_06",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarFamilia_07",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "OcultarFamilia_08",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_01",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_02",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_03",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_04",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_05",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_06",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_07",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_08",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_09",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_10",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_11",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_12",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_13",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_14",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_15",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_16",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_17",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_18",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_19",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_20",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_21",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_22",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_23",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_24",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_25",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_26",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_27",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_28",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_29",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_30",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_31",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_32",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_33",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_34",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_35",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_36",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_37",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_38",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_39",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_40",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_41",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_42",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_43",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_44",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_45",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_46",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_47",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        },
-        {
-          "nome": "Produto_48",
-          "tipo": "inteiro",
-          "obrigatorio": false
-        }
-      ],
-      "max_linhas": 432,
-      "timeout_ms": 3000
-    },
     "catalogo_opcoes_variacao": {
       "sql": "WITH Elegiveis AS (\n    SELECT prod.Ordem, prod.Codigo, prod.Nome, prod.Tipo,\n           prod.Ordem_Classe, prod.Ordem_Subclasse, prod.Ordem_Familia\n    FROM Prod_Serv AS prod\n    WHERE prod.Tipo IN ('N', 'G') AND prod.Inativo = 0 AND prod.Bloqueado_Venda = 0\n      AND NOT EXISTS (SELECT 1 FROM (VALUES (@OcultarClasse_01), (@OcultarClasse_02), (@OcultarClasse_03), (@OcultarClasse_04), (@OcultarClasse_05), (@OcultarClasse_06), (@OcultarClasse_07), (@OcultarClasse_08)) AS oculto(Ordem) WHERE oculto.Ordem = prod.Ordem_Classe)\n      AND NOT EXISTS (SELECT 1 FROM (VALUES (@OcultarSubclasse_01), (@OcultarSubclasse_02), (@OcultarSubclasse_03), (@OcultarSubclasse_04), (@OcultarSubclasse_05), (@OcultarSubclasse_06), (@OcultarSubclasse_07), (@OcultarSubclasse_08)) AS oculto(Ordem) WHERE oculto.Ordem = prod.Ordem_Subclasse)\n      AND NOT EXISTS (SELECT 1 FROM (VALUES (@OcultarFamilia_01), (@OcultarFamilia_02), (@OcultarFamilia_03), (@OcultarFamilia_04), (@OcultarFamilia_05), (@OcultarFamilia_06), (@OcultarFamilia_07), (@OcultarFamilia_08)) AS oculto(Ordem) WHERE oculto.Ordem = prod.Ordem_Familia)\n      AND EXISTS (SELECT 1 FROM Filiais AS fil WHERE fil.Ordem = @OrdemFilial)\n      AND EXISTS (SELECT 1 FROM #FotosValidas AS foto\n                  WHERE foto.Produto_Ordem = prod.Ordem)\n      AND EXISTS (SELECT 1 FROM Prod_Serv_Precos AS preco\n                  WHERE preco.Ordem_Prod_Serv = prod.Ordem\n                    AND preco.Inativo = 0 AND preco.Preco > 0\n                    AND preco.Ordem_Tabela_Preco IN (@Tabela_01, @Tabela_02, @Tabela_03, @Tabela_04, @Tabela_05, @Tabela_06, @Tabela_07, @Tabela_08))\n      AND (prod.Tipo = 'N' OR EXISTS (\n          SELECT 1 FROM Prod_Serv_Grade AS grade\n          WHERE grade.Ordem_Prod_Serv = prod.Ordem\n            AND grade.Inativo = 0 AND grade.Bloqueado_Venda = 0))\n),\nRecorte AS (SELECT prod.Ordem FROM Elegiveis AS prod\nLEFT JOIN Classes AS cla ON cla.Ordem = prod.Ordem_Classe\nLEFT JOIN Subclasses AS sub ON sub.Ordem = prod.Ordem_Subclasse\nLEFT JOIN Familias AS fam ON fam.Ordem = prod.Ordem_Familia\nWHERE (@ClasseOrdem IS NULL OR prod.Ordem_Classe = @ClasseOrdem)\n      AND (@SubclasseOrdem IS NULL OR prod.Ordem_Subclasse = @SubclasseOrdem)\n      AND (@FamiliaOrdem IS NULL OR prod.Ordem_Familia = @FamiliaOrdem)\n      AND (@Busca IS NULL OR CONVERT(varchar(60), prod.Codigo) LIKE '%' + REPLACE(REPLACE(REPLACE(@Busca, '[', '[[]'), '%', '[%]'), '_', '[_]') + '%'\n           OR prod.Nome LIKE '%' + REPLACE(REPLACE(REPLACE(@Busca, '[', '[[]'), '%', '[%]'), '_', '[_]') + '%'\n           OR cla.Nome LIKE '%' + REPLACE(REPLACE(REPLACE(@Busca, '[', '[[]'), '%', '[%]'), '_', '[_]') + '%'\n           OR sub.Nome LIKE '%' + REPLACE(REPLACE(REPLACE(@Busca, '[', '[[]'), '%', '[%]'), '_', '[_]') + '%'\n           OR fam.Nome LIKE '%' + REPLACE(REPLACE(REPLACE(@Busca, '[', '[[]'), '%', '[%]'), '_', '[_]') + '%')\n      AND prod.Tipo = 'G'\n),\nCombinacoes AS (\n    SELECT DISTINCT variante.Ordem_Cor, variante.Ordem_Tamanho\n    FROM Recorte AS prod\n    INNER JOIN Prod_Serv_Grade AS variante ON variante.Ordem_Prod_Serv = prod.Ordem\n    WHERE variante.Inativo = 0 AND variante.Bloqueado_Venda = 0\n)\nSELECT CAST('cor' AS varchar(10)) AS Dimensao, cor.Ordem AS Ordem, cor.Nome AS Nome\nFROM Cores AS cor\nWHERE cor.Ordem > 0 AND cor.Nome IS NOT NULL AND cor.Nome <> ''\n  AND NOT (cor.Ordem = 999 AND UPPER(LTRIM(RTRIM(cor.Nome))) = 'SEM COR')\n  AND EXISTS (SELECT 1 FROM Combinacoes AS combinacao WHERE combinacao.Ordem_Cor = cor.Ordem)\nUNION ALL\nSELECT CAST('tamanho' AS varchar(10)) AS Dimensao, tam.Ordem AS Ordem, tam.Nome AS Nome\nFROM Tamanhos AS tam\nWHERE tam.Ordem > 0 AND tam.Nome IS NOT NULL AND tam.Nome <> ''\n  AND NOT (tam.Ordem = 999 AND UPPER(LTRIM(RTRIM(tam.Nome))) = 'SEM TAMANHO')\n  AND EXISTS (SELECT 1 FROM Combinacoes AS combinacao WHERE combinacao.Ordem_Tamanho = tam.Ordem)\nORDER BY Dimensao, Nome, Ordem",
       "parametros": [
@@ -4474,7 +3928,7 @@
         {
           "nome": "Tabela_01",
           "tipo": "inteiro",
-          "obrigatorio": false
+          "obrigatorio": true
         },
         {
           "nome": "Tabela_02",

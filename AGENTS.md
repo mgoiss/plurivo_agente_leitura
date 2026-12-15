@@ -7,8 +7,10 @@ o SQL parametrizado do catálogo no SQL Server local. O catálogo em uso fica em
 
 Parte do Plurivo. Produto, contrato geral e fluxo: `../../AGENTS.md` (raiz).
 Issues ficam na raiz; PR daqui fecha com `Fixes <dono>/plurivo#N`. Fonte da
-verdade de arquitetura e segurança, na raiz:
-`documentacao/especificacoes/plataforma/Especificacao_Plataforma_Shop9_v2.md`.
+verdade de arquitetura e segurança, na raiz: `documentacao/arquitetura.md`
+(camadas e limites) e `documentacao/regras-de-negocio.md` (as regras `RN-###`).
+A especificação antiga vale como histórico em
+`documentacao/arquivo/especificacoes/plataforma/Especificacao_Plataforma_Shop9_v2.md`.
 Assinatura e chave pública: `../../ferramentas/assinatura/`.
 
 ## NUNCA alterar sem me perguntar
@@ -43,8 +45,8 @@ Assinatura e chave pública: `../../ferramentas/assinatura/`.
   `usa_vendas_indice` dependem dele;
   `catalogo_produtos_ids_sem_vendas` (nome/preço) não. Escopos vistos ficam em
   `dados/escopos_indice_vendas.json` para o aquecimento no boot.
-- **Catálogo a assinar da #187: o v46, não o v45 (Parte 4).** `catalogo.candidato-filtro-cliente-v46.json` SUBSTITUI o
-  `catalogo.candidato-nfe-cancelada-v45.json` (o v45 não deve ser assinado) e leva junto o v44 (fotos) e o v45 (NF-e). Ele
+- **Catálogo a assinar da #187: o v46, não o v45 (Parte 4).** `catalogo/arquivo/catalogo.candidato-filtro-cliente-v46.json` SUBSTITUI o
+  `catalogo/arquivo/catalogo.candidato-nfe-cancelada-v45.json` (o v45 não deve ser assinado) e leva junto o v44 (fotos) e o v45 (NF-e). Ele
   acrescenta a chave `cliente` (`NULLIF(Movimento.Ordem_Cli_For, 0)`, nula = consumidor final) às 3 vendas de emissão e as
   operações `emissao_clientes_busca` e `emissao_clientes_por_ordem` (só Ordem, código e nome; nunca CPF ou CNPJ). Precisa
   estar publicado antes de ligar `casamento_nfe_ativo` no back-end. Não assinado nem publicado; o SQL nunca rodou no Shop9.
