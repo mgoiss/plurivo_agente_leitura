@@ -69,6 +69,11 @@ public static class LeitorConfiguracao
             (uri.Scheme != "ws" && uri.Scheme != "wss"))
             throw new ConfiguracaoInvalidaException(
                 $"backend_url deve comecar com ws:// ou wss:// (recebido: {dto.BackendUrl}).");
+        // Issue #251: ws:// leva o token e as consultas sem TLS. So vale no proprio
+        // computador (teste local); fora dele, so wss://.
+        if (uri.Scheme == "ws" && !uri.IsLoopback)
+            throw new ConfiguracaoInvalidaException(
+                $"backend_url com ws:// so e aceito no proprio computador (localhost); use wss:// (recebido: {dto.BackendUrl}).");
 
         if (dto.ExecucoesSimultaneas is < 1 or > 32)
             throw new ConfiguracaoInvalidaException(

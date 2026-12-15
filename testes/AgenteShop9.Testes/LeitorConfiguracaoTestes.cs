@@ -106,6 +106,31 @@ public class LeitorConfiguracaoTestes : IDisposable
         Assert.Contains("ws://", ex.Message);
     }
 
+    [Theory]
+    [InlineData("ws://api.exemplo/agente")]
+    [InlineData("ws://192.168.0.5:8000/agente")]
+    [InlineData("ws://localhost.exemplo.com/agente")]
+    [InlineData("WS://api.exemplo/agente")]
+    public void Ws_sem_tls_fora_do_computador_local_e_recusado(string url)
+    {
+        var json = $$"""{ "conexao_sql": "Server=x;Database=Shop9", "backend_url": "{{url}}", "token_agente": "abc" }""";
+
+        var ex = Assert.Throws<ConfiguracaoInvalidaException>(() => LeitorConfiguracao.Ler(Arquivo(json)));
+
+        Assert.Contains("wss://", ex.Message);
+    }
+
+    [Theory]
+    [InlineData("ws://localhost:5000/agente")]
+    [InlineData("ws://127.0.0.1:5000/agente")]
+    [InlineData("ws://[::1]:5000/agente")]
+    public void Ws_sem_tls_no_proprio_computador_e_aceito_para_teste_local(string url)
+    {
+        var json = $$"""{ "conexao_sql": "Server=x;Database=Shop9", "backend_url": "{{url}}", "token_agente": "abc" }""";
+
+        Assert.Equal(url, LeitorConfiguracao.Ler(Arquivo(json)).BackendUrl);
+    }
+
     [Fact]
     public void Json_invalido_da_erro_claro()
     {
