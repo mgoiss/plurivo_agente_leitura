@@ -60,7 +60,15 @@ Assinatura e chave pública: `../../ferramentas/assinatura/`.
   `dotnet test` aqui (fixtures em `testes/fixtures/`). Conexão com SQL Server,
   serviço Windows e caminho ponta a ponta → eu, no Windows (homologação, depois
   cliente piloto).
-- **O que o agente não alcança:** Windows, SQL Server e Shop9.
+- **Na máquina Windows de desenvolvimento** (principal desde 2026-12-18): o
+  agente roda `dotnet test` (319 na main em 2026-12-18) e alcança o SQL Server
+  local (instância `SHOP9`) e o Shop9, só contra base de teste
+  (`documentacao/testes.md` da raiz, "A base apontada").
+- **O que o agente não alcança:** SQL Server e Shop9 de cliente real.
+- **Fixture assinada é byte exato:** `.gitattributes` tira `testes/fixtures/`
+  da conversão de fim de linha. Clone antigo no Windows com fixture em CRLF
+  falha 3 testes de assinatura: `git rm --cached -r testes/fixtures` e
+  `git checkout -- testes/fixtures` refazem o checkout.
 - **Ação irreversível:** publicar `catalogo.json` ou binário assinado (todos os
   agentes puxam sozinhos). Assinar e publicar: só eu.
 - **O que os testes NÃO cobrem:** SQL Server real, schema real do Shop9,

@@ -1,0 +1,3 @@
+# Fixture assinada: bytes exatos. Sem isto, core.autocrlf=true (padrao do Git
+# para Windows) entrega CRLF e a assinatura deixa de bater (#278).
+testes/fixtures/** -text
