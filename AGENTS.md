@@ -67,8 +67,8 @@ Assinatura e chave pública: `../../ferramentas/assinatura/`.
 - **O que o agente não alcança:** SQL Server e Shop9 de cliente real.
 - **Fixture assinada é byte exato:** `.gitattributes` tira `testes/fixtures/`
   da conversão de fim de linha. Clone antigo no Windows com fixture em CRLF
-  falha 3 testes de assinatura: `git rm --cached -r testes/fixtures` e
-  `git checkout -- testes/fixtures` refazem o checkout.
+  falha 3 testes de assinatura: apague os arquivos de `testes/fixtures/` da
+  cópia de trabalho e rode `git checkout -- testes/fixtures`.
 - **Ação irreversível:** publicar `catalogo.json` ou binário assinado (todos os
   agentes puxam sozinhos). Assinar e publicar: só eu.
 - **O que os testes NÃO cobrem:** SQL Server real, schema real do Shop9,
