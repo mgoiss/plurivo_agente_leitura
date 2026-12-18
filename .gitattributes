@@ -1,0 +1,5 @@
+# Arquivo assinado: bytes exatos. Sem isto, core.autocrlf=true (padrao do Git
+# para Windows) entrega CRLF e a assinatura deixa de bater (mgoiss/plurivo#278).
+testes/fixtures/** -text
+catalogo/** -text
+*.minisig -text
